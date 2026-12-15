@@ -14,23 +14,31 @@
 	"homepage": "https://github.com/utily/cloudly-router",
 	"private": false,
 	"type": "module",
-	"module": "./dist/index.js",
 	"types": "./dist/types/index.d.ts",
 	"exports": {
 		".": {
-			"import": {
-				"types": "./dist/types/index.d.ts",
-				"default": "./dist/index.js"
-			}
+			"types": "./dist/types/index.d.ts",
+			"import": "./dist/index.js",
+			"default": "./dist/index.js"
 		}
+	},
+	"files": [
+		"dist",
+		"LICENSE",
+		"README.md"
+	],
+	"git": {
+		"tagName": "release-${version}"
+	},
+	"github": {
+		"release": true
 	},
 	"scripts": {
 		"lint": "biome format .",
 		"format": "biome check --write .",
-		"build": "rimraf dist/* && tsc -p tsconfig.build.json",
+		"build": "tsc -p tsconfig.build.json",
 		"test": "vitest --run",
 		"coverage": "vitest --coverage",
-		"prepare": "npm run build",
 		"clean": "rimraf dist node_modules coverage",
 		"verify": "npm run build && npm run test && npm run lint && npm audit --omit=dev"
 	},
@@ -42,10 +50,10 @@
 		"@semantic-release/release-notes-generator": "14.1.1",
 		"@vitest/coverage-v8": "5.1.2",
 		"conventional-changelog-conventionalcommits": "10.4.1",
-		"rimraf": "6.1.4",
-		"semantic-release": "26.0.1",
+		"rimraf": "6.1.5",
+		"semantic-release": "26.0.2",
 		"typescript": "7.0.2",
-		"vite": "8.4.0",
+		"vite": "8.4.4",
 		"vitest": "5.1.2"
 	},
 	"dependencies": {
