@@ -26,7 +26,7 @@
 	},
 	"scripts": {
 		"lint": "biome format .",
-		"format": "biome format --write .",
+		"format": "biome check --write .",
 		"build": "rimraf dist/* && tsc -p tsconfig.build.json",
 		"test": "vitest --run",
 		"coverage": "vitest --coverage",
@@ -35,7 +35,7 @@
 		"verify": "npm run build && npm run test && npm run lint && npm audit --omit=dev"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.9",
+		"@biomejs/biome": "2.6.11",
 		"@semantic-release/commit-analyzer": "13.0.1",
 		"@semantic-release/github": "12.0.11",
 		"@semantic-release/npm": "13.2.0",

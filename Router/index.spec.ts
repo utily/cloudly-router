@@ -1,4 +1,5 @@
 import { http } from "cloudly-http"
+import { gracely } from "gracely"
 import { Router } from "../index"
 
 describe("Router", () => {

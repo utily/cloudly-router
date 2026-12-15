@@ -1,4 +1,5 @@
 import { http } from "cloudly-http"
+import { gracely } from "gracely"
 import { Handler } from "../Handler"
 import { Route } from "../Route"
 import { Schedule as RouterSchedule } from "../Schedule"
@@ -51,17 +52,17 @@ export class Router<T extends object> {
 	}
 	async handle(
 		request: Request,
-		context: T | ((request: http.Request) => T),
+		context: T | gracely.Error | ((request: http.Request) => T | gracely.Error),
 		fallback?: Router.Fallback<T>
 	): Promise<Response>
 	async handle(
 		request: http.Request.Like | http.Request,
-		context: T | ((request: http.Request) => T),
+		context: T | gracely.Error | ((request: http.Request) => T | gracely.Error),
 		fallback?: Router.Fallback<T>
 	): Promise<http.Response>
 	async handle(
 		request: http.Request.Like | http.Request | Request,
-		context: T | ((request: http.Request) => T),
+		context: T | gracely.Error | ((request: http.Request) => T | gracely.Error),
 		fallback?: Router.Fallback<T>
 	): Promise<http.Response | Response> {
 		let result: http.Response | Response
