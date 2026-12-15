@@ -113,7 +113,9 @@ export class Router<T extends object> {
 }
 
 export namespace Router {
-	export type Fallback<T = unknown> = { notFound: (request: http.Request, context: T) => Promise<http.Response> }
+	export type Fallback<T = unknown> = {
+		notFound: (request: http.Request, context: T | gracely.Error) => Promise<http.Response>
+	}
 	export type Schedule<T> = RouterSchedule<T>
 	export namespace Schedule {
 		export const Event = RouterSchedule.Event
