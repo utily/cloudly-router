@@ -100,6 +100,45 @@ describe("router.Api", () => {
 		)
 		expect(await response.text()).toBe("verified")
 	})
+	it("tries all applicable identity configurations", async () => {
+		const attempts: string[] = []
+		const configurations: router.Api.Identity.Configuration<{ id: string }, Context, string>[] = [
+			{
+				name: "first",
+				description: "",
+				header: { name: "authorization", type: isly.string() },
+				type: identity,
+				authenticate: async () => {
+					attempts.push("first")
+					return undefined
+				}
+			},
+			{
+				name: "inapplicable",
+				description: "",
+				header: { name: "authorization", type: isly.string("value", "other") },
+				type: identity,
+				authenticate: async () => {
+					attempts.push("inapplicable")
+					return { id: "wrong" }
+				}
+			},
+			{
+				name: "second",
+				description: "",
+				header: { name: "authorization", type: isly.string() },
+				type: identity,
+				authenticate: async () => {
+					attempts.push("second")
+					return { id: "verified" }
+				}
+			}
+		]
+		const result = await router.Api.Identity.verify(configurations, { authorization: "valid" }, context)
+
+		expect(result).toEqual({ id: "verified" })
+		expect(attempts).toEqual(["first", "second"])
+	})
 })
 
 type Context = { id: string }

@@ -3,11 +3,11 @@ import { gracely } from "gracely"
 import { isly } from "isly"
 import type { Identity } from "."
 
-export interface Configuration<I extends Identity | undefined, Context = unknown, Token = string> {
+export interface Configuration<I extends Identity | undefined, Context = unknown, Token extends string = string> {
 	name: string
 	description: string
-	header: { name: keyof http.Request.Header; type: isly.Type<Token> }
+	header?: { name: keyof http.Request.Header; type: isly.Type<Token> }
 	type: isly.Type<I>
-	authenticate: (token: Token, context: Context) => Promise<I | gracely.Error | undefined>
+	authenticate: (token: Token | undefined, context: Context) => Promise<I | gracely.Error | undefined>
 }
 export namespace Configuration {}
