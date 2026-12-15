@@ -22,14 +22,15 @@ export namespace Request {
 	export import Configuration = _Configuration
 	export import Definition = _Definition
 	export async function verify<
+		Context extends object, // Context
 		S extends Record<string, any>, // Search Parameter names & types
 		P extends Record<string, any>, // Path parameter names & types
 		H extends Record<keyof http.Request.Header, any>, // Header types
 		I extends Identity | undefined, // Identity type
-		B, // Body type
-		Context = unknown
+		T extends string, // Token type
+		B // Body type
 	>(
-		configuration: Configuration<S, P, H, I, B>,
+		configuration: Configuration<Context, S, P, H, I, T, B>,
 		request: http.Request,
 		context: Context
 	): Promise<gracely.Error | Request<S, P, H, I, B>> {
@@ -58,11 +59,12 @@ export namespace Request {
 		)
 		const flaw = (configuration.body ?? isly.undefined()).flawed(request.body)
 		if (flaw) result.push(gracely.client.flawedContent(flaw as unknown as gracely.Flaw))
-		const identity = configuration.identity && (await Identity.verify(configuration.identity, request.header, context))
+		const identity =
+			configuration.identity && (await Identity.verify<I, Context, T>(configuration.identity, request.header, context))
 		if (isly.Flaw.type.array().is(identity)) result.push(gracely.client.unauthorized("invalid identity"))
 		return result[0]
 			? result[0]
-			: (Configuration.toType<S, P, H, I, B>(configuration).prune({ ...request, identity })
+			: (Configuration.toType<Context, S, P, H, I, T, B>(configuration).prune({ ...request, identity })
 					?? gracely.client.forbidden("invalid request"))
 	}
 }

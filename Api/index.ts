@@ -19,10 +19,11 @@ export class Api<C extends object = object> {
 		P extends Record<string, any>,
 		H extends Record<keyof http.Request.Header, any>,
 		I extends Api.Identity,
+		T extends string,
 		B,
 		RH extends Record<keyof http.Request.Header, any>,
 		RB
-	>(endpoint: Api.Endpoint<C, S, P, H, I, B, RH, RB>): void {
+	>(endpoint: Api.Endpoint<C, S, P, H, I, T, B, RH, RB>): void {
 		this.endpoints.push(endpoint as any as Api.Endpoint<C>)
 		this.router.add(endpoint.method, endpoint.path, async (request: http.Request, context: C): Promise<any> => {
 			const verified = await Api.Endpoint.Request.verify(endpoint.request, request, context)

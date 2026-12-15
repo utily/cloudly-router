@@ -1,5 +1,7 @@
+import type { http } from "cloudly-http"
 import { isly } from "isly"
 import { typedly } from "typedly"
+import { Identity } from "../../Identity"
 import type { Request } from "."
 
 export interface Definition {
@@ -9,7 +11,15 @@ export interface Definition {
 	body?: isly.Definition
 }
 export namespace Definition {
-	export function from(request: Request.Configuration): Definition {
+	export function from<
+		C extends object = object, // Context
+		S extends Record<string, any> = Record<string, never>, // Search parameters
+		P extends Record<string, any> = Record<string, never>, // Path arguments
+		H extends Record<keyof http.Request.Header, any> = Record<keyof http.Request.Header, never>, // Headers
+		I extends Identity | undefined = Identity, // Identity
+		T extends string = string, // Token
+		B = never // Body
+	>(request: Request.Configuration<C, S, P, H, I, T, B>): Definition {
 		return {
 			parameter: typedly.Object.map<Record<string, isly.Type>, Record<string, isly.Definition>>(
 				request.parameter ?? {},

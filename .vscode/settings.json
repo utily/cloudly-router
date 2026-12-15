@@ -40,6 +40,6 @@
 		".*": true,
 		"node_modules": true
 	},
-	"cSpell.words": ["cloudly", "gracely", "isly", "urlpattern"],
+	"cSpell.words": ["cloudly", "gracely", "isly", "typedly", "urlpattern"],
 	"ts.tsdk": "node_modules/typescript/lib"
 }

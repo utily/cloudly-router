@@ -8,8 +8,8 @@ export interface Identity {}
 
 export namespace Identity {
 	export import Configuration = _Configuration
-	export async function verify<I extends Identity | undefined, Context = unknown>(
-		configurations: Configuration<I>[],
+	export async function verify<I extends Identity | undefined, Context extends object, Token extends string>(
+		configurations: Configuration<I, Context, Token>[],
 		header: http.Request.Header,
 		context: Context
 	): Promise<I | gracely.Error | isly.Flaw[]> {

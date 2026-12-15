@@ -11,6 +11,7 @@ export interface Endpoint<
 	P extends Record<string, any> = Record<string, never>, //Path arguments
 	H extends Record<keyof http.Request.Header, any> = Record<keyof http.Request.Header, never>, //Headers
 	I extends Identity = Identity, //Identity
+	T extends string = string, //Token
 	B = never, //Body
 	RH extends Record<keyof http.Response.Header, any> = Record<keyof http.Response.Header, never>, //Response Headers
 	RB = never //Response Body
@@ -22,7 +23,7 @@ export interface Endpoint<
 	description: string
 	path: string
 	method: http.Method
-	request: Endpoint.Request.Configuration<S, P, H, I, B>
+	request: Endpoint.Request.Configuration<C, S, P, H, I, T, B>
 	execute: (
 		request: Endpoint.Request<S, P, H, I, B>,
 		context: C
@@ -41,9 +42,9 @@ export namespace Endpoint {
 // 	description: "Change times for activity on day.",
 // 	request: {
 // 		authentication: [],
-// 		search: { client: weekmeter.Client.type },
-// 		parameters: { activity: weekmeter.Activity.type },
-// 		body: weekmeter.Time.Changeable.type,
+// 		search: { client: model.Client.type },
+// 		parameters: { activity: model.Activity.type },
+// 		body: model.Time.Changeable.type,
 // 	},
 // 	execute: () => {},
 // 	response: [

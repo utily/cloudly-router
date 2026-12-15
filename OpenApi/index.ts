@@ -19,7 +19,7 @@ export namespace OpenApi {
 		api: Api<any>,
 		path: `/${string}`,
 		version: string
-	): Api.Endpoint<any, any, any, any, any, any, any, any> {
+	): Api.Endpoint<any, any, any, any, any, any, any, any, any> {
 		return {
 			title: "OpenApi",
 			description: "",
@@ -31,7 +31,7 @@ export namespace OpenApi {
 		}
 	}
 	export function from(api: Api<any>, version: string): OpenApi {
-		const endpoints = api.definition.endpoints.filter(endpoint => endpoint.title !== "OpenApi")
+		const endpoints = api.definition.endpoints.filter(endpoint => endpoint.title != "OpenApi")
 		return {
 			info: Info.from(api.definition, version),
 			// jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema",
