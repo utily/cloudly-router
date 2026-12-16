@@ -1,4 +1,5 @@
 import { Router } from "../index"
+import { Schedule } from "../Schedule"
 
 const cron = "5 * * * *"
 
@@ -15,6 +16,16 @@ const events = [
 ]
 
 describe("scheduled", () => {
+	it("checks timetable intervals and exact values", async () => {
+		const router = new Router()
+		const handler = vitest.fn(async () => undefined)
+		router.schedule.add(["* * * * *"], { days: [3], hours: [[13, 15]], minutes: [30] }, handler)
+		await router.schedule.handle({ cron: "* * * * *", scheduledTime: new Date("2026-12-16T14:30:45Z").getTime() }, {})
+		expect(handler).toHaveBeenCalledTimes(1)
+	})
+	it("exports timetable checker", () => {
+		expect(Schedule.Timetable.check({ hours: [14], minutes: [30] }, new Date("2026-12-16T14:30:45Z"))).toBe(true)
+	})
 	it.each(events)("$name event", async event => {
 		const router = new Router()
 		const firstHandler = vitest.fn(async () => undefined)

@@ -43,23 +43,23 @@
 		"verify": "npm run build && npm run test && npm run lint && npm audit --omit=dev"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.11",
-		"@semantic-release/commit-analyzer": "13.0.1",
-		"@semantic-release/github": "12.0.11",
-		"@semantic-release/npm": "13.2.0",
-		"@semantic-release/release-notes-generator": "14.1.1",
-		"@vitest/coverage-v8": "5.1.2",
-		"conventional-changelog-conventionalcommits": "10.4.1",
-		"rimraf": "6.1.5",
-		"semantic-release": "26.0.2",
-		"typescript": "7.0.2",
-		"vite": "8.4.4",
-		"vitest": "5.1.2"
+		"@biomejs/biome": "^2.6.11",
+		"@semantic-release/commit-analyzer": "^14.0.0",
+		"@semantic-release/github": "^13.0.0",
+		"@semantic-release/npm": "^14.0.0",
+		"@semantic-release/release-notes-generator": "^15.0.1",
+		"@vitest/coverage-v8": "^5.1.2",
+		"conventional-changelog-conventionalcommits": "^10.4.1",
+		"rimraf": "^6.1.5",
+		"semantic-release": "^26.0.2",
+		"typescript": "^7.0.2",
+		"vite": "^8.4.4",
+		"vitest": "^5.1.2"
 	},
 	"dependencies": {
 		"cloudly-http": "^1.2.0",
 		"gracely": "^2.1.0",
-		"isly": "1.4.0",
+		"isly": "1.15.0",
 		"typedly": "^1.1.0",
 		"urlpattern-polyfill": "^10.1.0"
 	}

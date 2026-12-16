@@ -1,4 +1,5 @@
 import { http } from "cloudly-http"
+import { gracely } from "gracely"
 import { Route } from "../Route"
 
 describe("Route", () => {
@@ -78,5 +79,16 @@ describe("Route", () => {
 		const response = await route.handle(request, {})
 		expect(fromMiddleware).toEqual(http.Response.create({ message: "ok" }))
 		expect(response).toEqual(http.Response.create({ message: "ok" }))
+	})
+	it("handle short-circuits when context is an error", async () => {
+		const handler = vitest.fn(async () => ({ message: "ok" }))
+		const route = Route.create("GET", "/test", handler, undefined)
+		const response = await route.handle(
+			http.Request.create("https://example.com/test"),
+			gracely.client.notFound("test")
+		)
+
+		expect(handler).not.toHaveBeenCalled()
+		expect(response.status).toBe(404)
 	})
 })

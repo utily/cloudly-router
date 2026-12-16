@@ -26,6 +26,19 @@ describe("Router", () => {
 		expect(response.status).toBe(405)
 		expect(response.header.allow).toEqual(["GET"])
 	})
+	it("resolves origin with regex matching request url origin", async () => {
+		const router = new Router({ origin: [/^https:\/\/service\.example$/] })
+		router.add("GET", "/test", async () => "ok")
+
+		expect(
+			(
+				await router.handle(
+					http.Request.create({ url: "https://service.example/test", header: { origin: "https://client.example" } }),
+					{}
+				)
+			).header.accessControlAllowOrigin
+		).toBe("https://client.example")
+	})
 	it("allows exact origins and rejects others", async () => {
 		const router = new Router({ origin: ["https://allowed.example"] })
 		router.add("GET", "/test", async () => "ok")
@@ -39,6 +52,25 @@ describe("Router", () => {
 		)
 		expect(allowed.header.accessControlAllowOrigin).toBe("https://allowed.example")
 		expect(denied.header.accessControlAllowOrigin).toBeUndefined()
+	})
+	it("uses context factory for matched routes", async () => {
+		const router = new Router<{ id: string }>({ catch: false })
+		router.add("GET", "/test", async (request, context) => ({ id: context.id, path: request.url.pathname }))
+
+		expect(
+			await router.handle(http.Request.create("https://example.com/test"), request => ({ id: request.url.pathname }))
+		).toMatchObject({ status: 200, body: '{"id":"/test","path":"/test"}' })
+	})
+	it("uses context factory for fallback handlers", async () => {
+		const router = new Router<{ id: string }>({ catch: false })
+
+		expect(
+			await router.handle(
+				http.Request.create("https://example.com/missing"),
+				request => ({ id: request.url.pathname }),
+				{ notFound: async (_request, context) => http.Response.create({ status: 404, body: context }) }
+			)
+		).toMatchObject({ status: 404, body: { id: "/missing" } })
 	})
 	it("create", () => {
 		const router = new Router({ catch: false })
@@ -86,6 +118,21 @@ describe("Router", () => {
 			"access-control-allow-origin": headers.get("access-control-allow-origin"),
 			"content-type": headers.get("content-type")
 		}).toEqual({ "access-control-allow-origin": "http://origin:42", "content-type": "application/json; charset=utf-8" })
+	})
+	it("handle exception with undefined description", async () => {
+		const router = new Router({ catch: true })
+		router.add("GET", "/test", async () => {
+			throw null
+		})
+
+		expect(
+			await (
+				await router.handle(
+					new Request("https://example.com/test", { method: "GET", headers: { origin: "http://origin:42" } }),
+					{}
+				)
+			).json()
+		).toMatchObject({ status: 500 })
 	})
 
 	it("handle options", async () => {

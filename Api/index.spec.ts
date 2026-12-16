@@ -1,7 +1,39 @@
+import { http } from "cloudly-http"
+import { gracely } from "gracely"
 import { isly } from "isly"
 import * as router from "../index"
 
 describe("router.Api", () => {
+	it("uses a provided router", () => {
+		const existing = new router.Router<object>()
+		expect(router.Api.create(existing).router).toBe(existing)
+	})
+	it("uses default response definitions", () => {
+		expect(
+			router.Api.Endpoint.Response.Configuration.toType({ status: isly.number("value", 204) }).prune({ status: 204 })
+		).toBeUndefined()
+		expect(router.Api.Endpoint.Response.Definition.from({ status: isly.number("value", 204) }).body).toEqual(
+			isly.undefined().definition
+		)
+	})
+	it("returns an authentication error from request verification", async () => {
+		const response = await router.Api.Endpoint.Request.verify(
+			{
+				identity: [
+					{
+						name: "test",
+						description: "",
+						header: { name: "authorization", type: isly.string() },
+						type: isly.object({ id: isly.string() }),
+						authenticate: async () => gracely.client.forbidden("identity failed")
+					}
+				]
+			},
+			http.Request.create({ method: "POST", url: "https://example.com/test", header: { authorization: "token" } }),
+			{}
+		)
+		expect(response).toMatchObject({ status: 403, type: "forbidden" })
+	})
 	it("serializes details and definitions", () => {
 		expect(api.toJSON()).toMatchObject({
 			name: "Test server",
@@ -138,6 +170,23 @@ describe("router.Api", () => {
 
 		expect(result).toEqual({ id: "verified" })
 		expect(attempts).toEqual(["first", "second"])
+	})
+	it("reports an identity flaw when no configuration applies", async () => {
+		expect(
+			await router.Api.Identity.verify(
+				[
+					{
+						name: "test",
+						description: "",
+						header: { name: "authorization", type: isly.string("value", "required") },
+						type: identity,
+						authenticate: async () => undefined
+					}
+				],
+				{ authorization: "invalid" },
+				context
+			)
+		).toEqual([expect.objectContaining({ name: "'required'" })])
 	})
 })
 
